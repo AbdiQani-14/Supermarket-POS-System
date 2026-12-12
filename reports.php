@@ -1,0 +1,6 @@
+<?php
+require_once 'auth.php';$page_title='Reports & Analytics';
+$daily=$pdo->query("SELECT DATE(created_at) day,COUNT(*) orders,SUM(total) revenue FROM sales WHERE created_at>=DATE_SUB(CURDATE(),INTERVAL 6 DAY) GROUP BY DATE(created_at) ORDER BY day DESC")->fetchAll();
+$best=$pdo->query('SELECT p.name,SUM(si.quantity) units,SUM(si.subtotal) revenue FROM sale_items si JOIN products p ON p.id=si.product_id GROUP BY p.id ORDER BY units DESC LIMIT 10')->fetchAll();
+$month=(float)$pdo->query("SELECT COALESCE(SUM(total),0) FROM sales WHERE YEAR(created_at)=YEAR(CURDATE()) AND MONTH(created_at)=MONTH(CURDATE())")->fetchColumn();
+require 'partials/header.php';?><div class="stats"><div class="stat"><span>This month's revenue</span><strong><?=money($month)?></strong></div></div><div class="panel"><h2>Daily sales (last 7 days)</h2><table><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr><?php foreach($daily as $r):?><tr><td><?=e($r['day'])?></td><td><?=$r['orders']?></td><td><?=money($r['revenue'])?></td></tr><?php endforeach;?></table></div><div class="panel"><h2>Best-selling products</h2><table><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr><?php foreach($best as $r):?><tr><td><?=e($r['name'])?></td><td><?=$r['units']?></td><td><?=money($r['revenue'])?></td></tr><?php endforeach;?></table></div><?php require 'partials/footer.php';?>

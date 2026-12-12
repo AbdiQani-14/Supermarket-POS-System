@@ -1,0 +1,6 @@
+<?php
+require_once 'auth.php';$page_title='Customers';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$st=$pdo->prepare('INSERT INTO customers(name,phone,email,address) VALUES(?,?,?,?)');$st->execute([$_POST['name']??'',$_POST['phone']??'',$_POST['email']??'',$_POST['address']??'']);flash('Customer saved.');redirect('customers.php');}
+$rows=$pdo->query('SELECT * FROM customers ORDER BY id DESC')->fetchAll();require 'partials/header.php';?>
+<div class="panel"><h2>Add customer</h2><form method="post" class="form-grid"><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><label>Full name<input name="name" type="text"></label><label>Phone<input name="phone" type="text"></label><label>Email<input name="email" type="email"></label><label>Address<input name="address" type="text"></label><button class="btn">Save</button></form></div>
+<div class="panel"><h2>All customers</h2><table><tr><th>Full name</th><th>Phone</th><th>Email</th><th>Address</th></tr><?php foreach($rows as $r):?><tr><td><?=e($r['name'])?></td><td><?=e($r['phone'])?></td><td><?=e($r['email'])?></td><td><?=e($r['address'])?></td></tr><?php endforeach;?></table></div><?php require 'partials/footer.php';?>

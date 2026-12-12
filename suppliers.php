@@ -1,0 +1,6 @@
+<?php
+require_once 'auth.php';$page_title='Suppliers';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$st=$pdo->prepare('INSERT INTO suppliers(name,phone,email,address) VALUES(?,?,?,?)');$st->execute([$_POST['name']??'',$_POST['phone']??'',$_POST['email']??'',$_POST['address']??'']);flash('Supplier saved.');redirect('suppliers.php');}
+$rows=$pdo->query('SELECT * FROM suppliers ORDER BY id DESC')->fetchAll();require 'partials/header.php';?>
+<div class="panel"><h2>Add supplier</h2><form method="post" class="form-grid"><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><label>Company / supplier name<input name="name" type="text"></label><label>Phone<input name="phone" type="text"></label><label>Email<input name="email" type="email"></label><label>Address<input name="address" type="text"></label><button class="btn">Save</button></form></div>
+<div class="panel"><h2>All suppliers</h2><table><tr><th>Company / supplier name</th><th>Phone</th><th>Email</th><th>Address</th></tr><?php foreach($rows as $r):?><tr><td><?=e($r['name'])?></td><td><?=e($r['phone'])?></td><td><?=e($r['email'])?></td><td><?=e($r['address'])?></td></tr><?php endforeach;?></table></div><?php require 'partials/footer.php';?>

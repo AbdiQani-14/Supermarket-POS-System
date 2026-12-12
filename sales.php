@@ -1,0 +1,4 @@
+<?php
+require_once 'auth.php';$page_title='Sales History';
+$sql='SELECT s.*,u.name cashier,c.name customer FROM sales s LEFT JOIN users u ON u.id=s.user_id LEFT JOIN customers c ON c.id=s.customer_id ORDER BY s.id DESC';
+$rows=$pdo->query($sql)->fetchAll();require 'partials/header.php';?><div class="panel"><h2>Sales history</h2><div class="table-wrap"><table><tr><th>Sale</th><th>Date</th><th>Cashier</th><th>Customer</th><th>Payment</th><th>Total</th><th>Receipt</th></tr><?php foreach($rows as $r):?><tr><td>#<?=$r['id']?></td><td><?=e($r['created_at'])?></td><td><?=e($r['cashier']??'—')?></td><td><?=e($r['customer']??'Walk-in')?></td><td><?=e($r['payment_method'])?></td><td><?=money($r['total'])?></td><td><a href="receipt.php?id=<?=$r['id']?>">View</a></td></tr><?php endforeach;?></table></div></div><?php require 'partials/footer.php';?>
